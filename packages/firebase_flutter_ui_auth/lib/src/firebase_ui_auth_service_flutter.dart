@@ -80,8 +80,8 @@ class FirebaseUiAuthServiceFlutter implements FirebaseUiAuthService {
       impl.authFlutterLoginScreen(firebaseAuth: firebaseAuth, options: options);
 
   @override
-  Widget registerScreen({FirebaseAuth? firebaseAuth}) =>
-      impl.authFlutterRegisterScreen(firebaseAuth: firebaseAuth);
+  Widget registerScreen({FirebaseAuth? firebaseAuth}) => impl
+      .authFlutterRegisterScreen(firebaseAuth: firebaseAuth, options: options);
 
   @override
   Widget lostPasswordScreen({FirebaseAuth? firebaseAuth, String? email}) => impl

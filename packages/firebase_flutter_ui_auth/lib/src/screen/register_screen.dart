@@ -19,8 +19,14 @@ import 'auth_screen_utils.dart';
 /// [AppBar] (with its back button) is added on top of it to allow leaving
 /// the screen.
 class AuthFlutterRegisterScreen extends StatefulWidget {
+  /// Options (the email verification at sign up).
+  final FirebaseUiAuthOptions options;
+
   /// Auth register screen
-  const AuthFlutterRegisterScreen({super.key});
+  const AuthFlutterRegisterScreen({
+    super.key,
+    this.options = firebaseUiAuthOptionsDefault,
+  });
 
   @override
   State<AuthFlutterRegisterScreen> createState() =>
@@ -55,7 +61,7 @@ class _AuthFlutterRegisterScreenState extends State<AuthFlutterRegisterScreen> {
               showAuthActionSwitch: false,
               // Same as the sign in screen: upstream also offers Google here
               // and links an anonymous user.
-              actions: authFlutterAccountActions(bloc),
+              actions: authFlutterAccountActions(bloc, options: widget.options),
             ),
           ),
         );
@@ -65,7 +71,10 @@ class _AuthFlutterRegisterScreenState extends State<AuthFlutterRegisterScreen> {
 }
 
 /// Auth register screen
-Widget authFlutterRegisterScreen({FirebaseAuth? firebaseAuth}) => BlocProvider(
+Widget authFlutterRegisterScreen({
+  FirebaseAuth? firebaseAuth,
+  FirebaseUiAuthOptions options = firebaseUiAuthOptionsDefault,
+}) => BlocProvider(
   blocBuilder: () => AuthScreenBloc(firebaseAuth: firebaseAuth),
-  child: const AuthFlutterRegisterScreen(),
+  child: AuthFlutterRegisterScreen(options: options),
 );

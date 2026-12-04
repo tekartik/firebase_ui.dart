@@ -23,7 +23,7 @@ void authFlutterScreenPopWhen(
     await for (var authState in bloc.state) {
       if (when(authState)) {
         if (state.mounted) {
-          Navigator.of(state.context).pop(authState.user);
+          _popRoute(state.context, authState.user);
         }
         return;
       }
@@ -31,19 +31,84 @@ void authFlutterScreenPopWhen(
   });
 }
 
-/// The actions of the native sign in and register screens.
-List<FirebaseUIAction> authFlutterAccountActions(AuthScreenBloc bloc) => [
-  _anonymousUpgradedAction(bloc),
+/// Pops the route of [context] with [result]: its own route, even when
+/// another is above it (the email verification screen opened at sign up,
+/// [FirebaseUiAuthOptions.sendEmailVerificationOnRegister]), the top route
+/// otherwise.
+void _popRoute(BuildContext context, Object? result) {
+  var navigator = Navigator.of(context);
+  var route = ModalRoute.of(context);
+  if (route != null && route.isActive && !route.isCurrent) {
+    navigator.removeRoute(route, result);
+  } else {
+    navigator.pop(result);
+  }
+}
+
+/// The actions of the native sign in and register screens; with
+/// [FirebaseUiAuthOptions.sendEmailVerificationOnRegister] in [options], an
+/// account created with an email and a password opens the email
+/// verification screen (which sends the email).
+List<FirebaseUIAction> authFlutterAccountActions(
+  AuthScreenBloc bloc, {
+  FirebaseUiAuthOptions options = firebaseUiAuthOptionsDefault,
+}) => [
+  _anonymousUpgradedAction(bloc, options),
   _existingAccountAction(bloc),
+  if (options.sendEmailVerificationOnRegister) _userCreatedAction(bloc),
 ];
 
 /// An anonymous user signing up keeps its uid (the account is linked to
 /// it): no auth state change, reload the user so the screens see the
-/// account.
-FirebaseUIAction _anonymousUpgradedAction(AuthScreenBloc bloc) =>
-    AuthStateChangeAction<CredentialLinked>((context, state) {
-      unawaited(bloc.firebaseAuth.reloadCurrentUser());
+/// account; an email to verify then (a Google account has it verified).
+FirebaseUIAction _anonymousUpgradedAction(
+  AuthScreenBloc bloc,
+  FirebaseUiAuthOptions options,
+) => AuthStateChangeAction<CredentialLinked>((context, state) {
+  var navigator = Navigator.of(context);
+  unawaited(() async {
+    var user = await bloc.firebaseAuth.reloadCurrentUser();
+    if (options.sendEmailVerificationOnRegister) {
+      _openEmailVerification(navigator, bloc, user);
+    }
+  }());
+});
+
+/// An account created with an email and a password: its email to verify.
+FirebaseUIAction _userCreatedAction(AuthScreenBloc bloc) =>
+    AuthStateChangeAction<UserCreated>((context, state) {
+      _openEmailVerification(
+        Navigator.of(context),
+        bloc,
+        bloc.firebaseAuth.currentUser,
+      );
     });
+
+/// Opens the email verification screen over the screen that opened the
+/// sign in, for [user] when its email is not verified: the sign in and
+/// register screens pop their own route once the account exists, it stays.
+/// The native screen sends the email when it opens.
+void _openEmailVerification(
+  NavigatorState navigator,
+  AuthScreenBloc bloc,
+  User? user,
+) {
+  if (user == null ||
+      user.isAnonymous ||
+      user.emailVerified ||
+      (user.email ?? '').isEmpty ||
+      !navigator.mounted) {
+    return;
+  }
+  unawaited(
+    navigator.push(
+      MaterialPageRoute<void>(
+        builder: (_) =>
+            authFlutterEmailVerificationScreen(firebaseAuth: bloc.firebaseAuth),
+      ),
+    ),
+  );
+}
 
 /// An anonymous user signing in with a provider (Google) to an account that
 /// exists already: flutterfire links the credential to the anonymous user,

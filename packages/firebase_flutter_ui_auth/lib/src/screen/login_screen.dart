@@ -59,7 +59,7 @@ class _AuthFlutterLoginScreenState extends State<AuthFlutterLoginScreen> {
                   Navigator.pop(context);
                 }
               }),
-              ...authFlutterAccountActions(bloc),
+              ...authFlutterAccountActions(bloc, options: widget.options),
             ],
           ),
         );

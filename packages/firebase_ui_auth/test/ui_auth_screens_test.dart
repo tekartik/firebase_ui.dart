@@ -186,6 +186,43 @@ void main() {
       expect(find.text('new@example.com'), findsWidgets);
     });
 
+    testWidgets('register, then verify the email', (tester) async {
+      const uiAuthService = FirebaseUiAuthServiceBasic(
+        options: FirebaseUiAuthOptions(sendEmailVerificationOnRegister: true),
+      );
+      await tester.pumpWidget(
+        testApp(authScreen(firebaseAuth: auth, uiAuthService: uiAuthService)),
+      );
+      await settle(tester);
+      await tapText(tester, 'Create account');
+      await settle(tester);
+      await enterField(tester, 0, 'verify@example.com');
+      await enterField(tester, 1, 'password1');
+      await enterField(tester, 2, 'password1');
+      await tapText(tester, 'Sign up');
+      await settle(tester);
+
+      // Created, the register screen gone, the verification screen over
+      // the auth screen.
+      expect(auth.currentUser?.email, 'verify@example.com');
+      expect(find.text('Create your account'), findsNothing);
+      expect(find.text('Verify your email'), findsOneWidget);
+      // Not supported locally: not sent, the screen sends again.
+      expect(
+        find.text('Verification email sent. Check your inbox.'),
+        findsNothing,
+      );
+      await tapText(tester, 'Send verification email');
+      await settle(tester);
+      expect(find.textContaining('Could not send'), findsOneWidget);
+
+      // Back: the auth screen, signed in.
+      await tester.pageBack();
+      await settle(tester);
+      expect(find.text('Verify your email'), findsNothing);
+      expect(find.text('verify@example.com'), findsWidgets);
+    });
+
     testWidgets('anonymous: welcome, then sign in', (tester) async {
       await runAuth(tester, () async {
         await auth.createUserWithEmailAndPassword(
@@ -550,6 +587,26 @@ void main() {
       await tapText(tester, 'Send verification email');
       await settle(tester);
       expect(find.textContaining('Could not send'), findsOneWidget);
+    });
+
+    testWidgets('email verification, just sent at sign up', (tester) async {
+      await runAuth(tester, () async {
+        await auth.createUserWithEmailAndPassword(
+          email: 'sent@example.com',
+          password: 'password1',
+        );
+      });
+      await tester.pumpWidget(
+        testApp(
+          authEmailVerificationScreen(firebaseAuth: auth, emailSent: true),
+        ),
+      );
+      await settle(tester);
+      expect(find.text('Verify your email'), findsOneWidget);
+      expect(
+        find.text('Verification email sent. Check your inbox.'),
+        findsOneWidget,
+      );
     });
 
     testWidgets('anonymous: no email status', (tester) async {

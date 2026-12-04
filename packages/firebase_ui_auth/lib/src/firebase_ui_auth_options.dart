@@ -54,6 +54,17 @@ class FirebaseUiAuthOptions {
   /// the flutterfire button deletes the auth user only.
   final FirebaseUiAuthDeleteAccount? deleteAccount;
 
+  /// Whether creating an account with an email and a password (or linking
+  /// one to an anonymous user) sends the verification email at once and
+  /// opens the email verification screen over the screen that opened the
+  /// sign in, for an app whose server wants a verified email (an invite
+  /// reserved to an email...). The account is created either way: a failed
+  /// send leaves the user on that screen, which sends again.
+  ///
+  /// False by default: the user verifies the email when they choose (the
+  /// auth or profile screen).
+  final bool sendEmailVerificationOnRegister;
+
   /// Options.
   const FirebaseUiAuthOptions({
     this.registerEnabled = true,
@@ -61,6 +72,7 @@ class FirebaseUiAuthOptions {
     this.linkAnonymousUser = true,
     this.onAnonymousUserSignedIn,
     this.deleteAccount,
+    this.sendEmailVerificationOnRegister = false,
   });
 
   /// Copy with new values.
@@ -70,6 +82,7 @@ class FirebaseUiAuthOptions {
     bool? linkAnonymousUser,
     Future<void> Function(String anonymousIdToken)? onAnonymousUserSignedIn,
     FirebaseUiAuthDeleteAccount? deleteAccount,
+    bool? sendEmailVerificationOnRegister,
   }) => FirebaseUiAuthOptions(
     registerEnabled: registerEnabled ?? this.registerEnabled,
     lostPasswordEnabled: lostPasswordEnabled ?? this.lostPasswordEnabled,
@@ -77,6 +90,8 @@ class FirebaseUiAuthOptions {
     onAnonymousUserSignedIn:
         onAnonymousUserSignedIn ?? this.onAnonymousUserSignedIn,
     deleteAccount: deleteAccount ?? this.deleteAccount,
+    sendEmailVerificationOnRegister:
+        sendEmailVerificationOnRegister ?? this.sendEmailVerificationOnRegister,
   );
 
   @override
@@ -84,7 +99,8 @@ class FirebaseUiAuthOptions {
       'FirebaseUiAuthOptions(register: $registerEnabled, '
       'lostPassword: $lostPasswordEnabled, '
       'linkAnonymousUser: $linkAnonymousUser, '
-      'deleteAccount: ${deleteAccount != null})';
+      'deleteAccount: ${deleteAccount != null}, '
+      'sendEmailVerificationOnRegister: $sendEmailVerificationOnRegister)';
 }
 
 /// Default options (register, lost password and anonymous user link

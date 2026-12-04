@@ -18,10 +18,15 @@ class AuthEmailVerificationScreen extends StatefulWidget {
   /// ui auth service (used for options)
   final FirebaseUiAuthService uiAuthService;
 
+  /// Whether the verification email was just sent (at sign up): the screen
+  /// says so from the start.
+  final bool emailSent;
+
   /// Email verification screen
   const AuthEmailVerificationScreen({
     super.key,
     this.uiAuthService = firebaseUiAuthServiceBasic,
+    this.emailSent = false,
   });
 
   @override
@@ -47,6 +52,18 @@ class _AuthEmailVerificationScreenState
       },
     );
   }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (widget.emailSent && !_emailSentShown) {
+      _emailSentShown = true;
+      _info.add(appIntl(context).emailVerificationSentMessage);
+    }
+  }
+
+  /// Whether the email sent at sign up was said ([widget.emailSent]).
+  var _emailSentShown = false;
 
   @override
   Widget build(BuildContext context) {
@@ -145,11 +162,16 @@ class _AuthEmailVerificationScreenState
   }
 }
 
-/// Auth email verification screen
+/// Auth email verification screen; [emailSent] when the verification email
+/// was just sent (at sign up).
 Widget authEmailVerificationScreen({
   FirebaseAuth? firebaseAuth,
   FirebaseUiAuthService uiAuthService = firebaseUiAuthServiceBasic,
+  bool emailSent = false,
 }) => BlocProvider(
   blocBuilder: () => AuthScreenBloc(firebaseAuth: firebaseAuth),
-  child: AuthEmailVerificationScreen(uiAuthService: uiAuthService),
+  child: AuthEmailVerificationScreen(
+    uiAuthService: uiAuthService,
+    emailSent: emailSent,
+  ),
 );

@@ -56,7 +56,10 @@ without changes.
   `registerScreen()`, `lostPasswordScreen()`, `profileScreen()` and
   `emailVerificationScreen()` are the native screens: sign in and register
   pop once signed in with an account, profile and email verification on
-  sign out. For "Sign in and join", pass
+  sign out. With `FirebaseUiAuthOptions(sendEmailVerificationOnRegister:
+  true)` given to `FirebaseUiAuthServiceFlutter(options: ...)`, an account
+  created with an email and a password opens the native email verification
+  screen, which sends the email. For "Sign in and join", pass
   `authScreen(authContinue: FirebaseUiAuthContinue(label: 'Join'))` (or
   `pushAuthScreenToContinue`): see the `tekartik_firebase_ui_auth` skill.
 * Add both localization delegates to the `MaterialApp`:

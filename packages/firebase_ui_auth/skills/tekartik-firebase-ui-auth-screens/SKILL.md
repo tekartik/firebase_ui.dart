@@ -66,11 +66,20 @@ used for tests and offline apps.
   backends (sdb, sembast, sim, local) only check that the email exists and
   send nothing; backends that do not support it throw and the screen shows
   the localized error.
-* Email verification calls `FirebaseAuth.sendEmailVerification` which only
-  the native Flutter backend supports; the basic screen shows an error
-  otherwise. Its check button calls `FirebaseAuth.reloadCurrentUser()`: the
-  screen pops once the backend publishes the verified user; any failure of
-  the reload (a backend without it) shows "not yet verified".
+* Email verification calls `FirebaseAuth.sendEmailVerification`: the
+  native Flutter backend and the REST one (`accounts:sendOobCode`) send it;
+  the local backends throw and the basic screen shows an error. Its check
+  button calls `FirebaseAuth.reloadCurrentUser()`: the screen pops once the
+  backend publishes the verified user; any failure of the reload (a backend
+  without it) shows "not yet verified".
+* `FirebaseUiAuthOptions(sendEmailVerificationOnRegister: true)` (off by
+  default), for an app whose server wants a verified email: an account
+  created with an email and a password (or linked to an anonymous user)
+  gets its verification email at once and the verification screen opens
+  over the screen that opened the sign in (the basic one says "sent"; the
+  native one sends it as it opens). A failed send does not fail the sign
+  up, the screen sends again. The sign in and register screens pop their
+  own route, not the top one, so the verification screen stays.
 * The design follows the app `ColorScheme` and, in the default
   `AuthUiStyle.app`, its page, card and field colors (`scaffoldBackgroundColor`,
   `cardTheme` color, shape side and elevation, `inputDecorationTheme` fill and

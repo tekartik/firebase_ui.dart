@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tekartik_app_flutter_widget/view/busy_screen_state_mixin.dart';
 import 'package:tekartik_app_rx_bloc_flutter/app_rx_flutter.dart';
@@ -197,6 +198,9 @@ class _AuthRegisterScreenState extends AutoDisposeBaseState<AuthRegisterScreen>
 
   Future<void> _register(BuildContext context, AuthScreenBloc bloc) async {
     var intl = appIntl(context);
+    // This screen pops itself once the account exists, maybe before the
+    // verification screen opens: that one goes on the navigator.
+    var navigator = Navigator.of(context);
     await authSubmit(
       check: _check,
       error: _error,
@@ -215,9 +219,44 @@ class _AuthRegisterScreenState extends AutoDisposeBaseState<AuthRegisterScreen>
             password: password,
           );
         }
+        if (options.sendEmailVerificationOnRegister) {
+          await _verifyEmail(navigator, bloc);
+        }
         await Future<void>.delayed(const Duration(milliseconds: 300));
       },
     );
+  }
+
+  /// Sends the verification email of the account just created and opens
+  /// the verification screen
+  /// ([FirebaseUiAuthOptions.sendEmailVerificationOnRegister]). A failed
+  /// send does not fail the sign up: the screen sends again.
+  Future<void> _verifyEmail(
+    NavigatorState navigator,
+    AuthScreenBloc bloc,
+  ) async {
+    var emailSent = false;
+    try {
+      await bloc.sendEmailVerification();
+      emailSent = true;
+    } catch (e) {
+      if (kDebugMode) {
+        print('sendEmailVerification failed: $e');
+      }
+    }
+    if (navigator.mounted) {
+      unawaited(
+        navigator.push(
+          MaterialPageRoute<void>(
+            builder: (_) => authEmailVerificationScreen(
+              firebaseAuth: bloc.firebaseAuth,
+              uiAuthService: widget.uiAuthService,
+              emailSent: emailSent,
+            ),
+          ),
+        ),
+      );
+    }
   }
 }
 

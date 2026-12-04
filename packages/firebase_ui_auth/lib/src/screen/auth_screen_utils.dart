@@ -23,13 +23,29 @@ void authScreenPopWhen(
       if (when(authState)) {
         if (state.mounted) {
           beforePop?.call();
-          Navigator.of(state.context)
-              .pop(result == null ? authState.user : result(authState));
+          authScreenPopRoute(
+            state.context,
+            result == null ? authState.user : result(authState),
+          );
         }
         return;
       }
     }
   });
+}
+
+/// Pops the route of [context] with [result]: its own route, even when
+/// another is above it (the email verification screen opened at sign up,
+/// [FirebaseUiAuthOptions.sendEmailVerificationOnRegister]), the top route
+/// otherwise.
+void authScreenPopRoute(BuildContext context, Object? result) {
+  var navigator = Navigator.of(context);
+  var route = ModalRoute.of(context);
+  if (route != null && route.isActive && !route.isCurrent) {
+    navigator.removeRoute(route, result);
+  } else {
+    navigator.pop(result);
+  }
 }
 
 /// Whether [error] says the email belongs to another account: the codes of
