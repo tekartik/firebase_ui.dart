@@ -2,6 +2,7 @@ import 'package:firebase_ui_auth/firebase_ui_auth.dart' as native;
 import 'package:firebase_ui_oauth_apple/firebase_ui_oauth_apple.dart' as native;
 import 'package:firebase_ui_oauth_google/firebase_ui_oauth_google.dart'
     as native;
+import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:tekartik_firebase_flutter/firebase_flutter.dart';
 import 'package:tekartik_firebase_flutter_ui_auth/ui_auth.dart' as impl;
@@ -39,6 +40,14 @@ class FirebaseUiAuthServiceFlutter implements FirebaseUiAuthService {
   /// Configure email provider by default, Google with [googleAuthClientId],
   /// Sign in with Apple with [apple].
   ///
+  /// [googleAuthServerClientId]: the web OAuth client id Google sign in
+  /// needs on Android to get an id token for Firebase Auth. It defaults
+  /// there to [googleAuthClientId], the web client id an app gives for the
+  /// web, so that no `google-services.json` is needed (a generated android
+  /// project works). The project must also have the Android OAuth client of
+  /// the package and of its signing key: adding the SHA-1 of the key to the
+  /// firebase Android app creates it.
+  ///
   /// [apple]: the App Store asks for it in an iOS app offering Google (its
   /// review guideline 4.8). The Apple provider must be enabled in the
   /// firebase project; the native flow of iOS and macOS needs the "Sign in
@@ -53,14 +62,23 @@ class FirebaseUiAuthServiceFlutter implements FirebaseUiAuthService {
     FirebaseAuth? firebaseAuth,
     bool noEmailPassword = false,
     String? googleAuthClientId,
+    String? googleAuthServerClientId,
     bool apple = false,
   }) {
+    var serverClientId =
+        googleAuthServerClientId ??
+        (defaultTargetPlatform == TargetPlatform.android
+            ? googleAuthClientId
+            : null);
     _pendingProviders = () {
       native.FirebaseUIAuth.configureProviders([
         if (!noEmailPassword) native.EmailAuthProvider(),
         if (apple) native.AppleProvider(),
         if (googleAuthClientId != null)
-          native.GoogleProvider(clientId: googleAuthClientId),
+          native.GoogleProvider(
+            clientId: googleAuthClientId,
+            serverClientId: serverClientId,
+          ),
       ], app: firebaseAuth?.app.nativeInstance);
     };
   }

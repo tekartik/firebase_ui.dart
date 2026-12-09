@@ -28,7 +28,13 @@ without changes.
   guideline 4.8: the Apple provider enabled in the firebase project, the
   "Sign in with Apple" capability in the iOS/macOS app; the web flow, on the
   web and android, also needs a Services ID in that provider),
-  `noEmailPassword: true` to drop the email provider. The providers are only configured by the first native
+  `noEmailPassword: true` to drop the email provider. On Android, Google
+  sign-in needs the web client id as its server client id
+  (`googleAuthServerClientId`, which defaults there to
+  `googleAuthClientId`): no `google-services.json` is needed, a generated
+  android project works, given the Android app registered in the firebase
+  project (its `FirebaseOptions`) with the SHA-1 of the signing key (which
+  creates the Android OAuth client). The providers are only configured by the first native
   auth screen built through the package (lazy, so that Google Sign-In does
   not start, nor set its `g_state` cookie, before the user opens one): do
   not read `FirebaseUIAuth.providersFor` or build native `firebase_ui_auth`

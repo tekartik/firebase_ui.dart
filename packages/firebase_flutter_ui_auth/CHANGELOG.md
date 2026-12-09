@@ -1,3 +1,10 @@
+# 0.2.4
+
+- `configureProviders(googleAuthServerClientId: ...)`: the server client id
+  of Google sign in, which Android needs to get an id token; it defaults on
+  Android to `googleAuthClientId` (the web client id), so a generated
+  android project without `google-services.json` signs in with Google.
+
 # 0.2.3
 
 - With `FirebaseUiAuthOptions.deleteAccount`, the "Delete account" button of
